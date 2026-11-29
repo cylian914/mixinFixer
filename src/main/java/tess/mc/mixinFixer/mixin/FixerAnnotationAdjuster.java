@@ -58,11 +58,17 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
     }
 
     public void handle(Data data) {
-        switch (data.annotationNode) {
-            case AdjustableModifyConstantNode n -> handleConstantNode(data, n);
-            case AdjustableRedirectNode n -> handleRedirectNode(data, n);
-            case AdjustableOverwriteNode n -> handleOverwrite(data, n);
-            default -> {}
+        if (data.annotationNode instanceof AdjustableModifyConstantNode n) {
+            handleConstantNode(data, n);
+            return;
+        }
+        if (data.annotationNode instanceof AdjustableRedirectNode n) {
+            handleRedirectNode(data, n);
+            return;
+        }
+        if (data.annotationNode instanceof AdjustableOverwriteNode n) {
+            handleOverwrite(data, n);
+            return;
         }
     }
 
