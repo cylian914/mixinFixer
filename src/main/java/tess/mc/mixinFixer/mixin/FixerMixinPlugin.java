@@ -3,6 +3,7 @@ package tess.mc.mixinFixer.mixin;
 import com.bawnorton.mixinsquared.adjuster.MixinAnnotationAdjusterRegistrar;
 import com.mojang.logging.LogUtils;
 import org.objectweb.asm.tree.ClassNode;
+import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -12,6 +13,8 @@ import java.util.Set;
 public class FixerMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String s) {
+        System.setProperty("mixin.debug.export", "true");
+        MixinEnvironment.getDefaultEnvironment().setOption(MixinEnvironment.Option.DEBUG_EXPORT, true);
         MixinAnnotationAdjusterRegistrar.register(new FixerAnnotationAdjuster());
     }
 

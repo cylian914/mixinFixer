@@ -2,5 +2,6 @@
   "required": true,
   "minVersion": "0.8",
   "package": "",
-  "plugin": "tess.mc.mixinFixer.mixin.FixerMixinPlugin"
+  "plugin": "tess.mc.mixinFixer.mixin.FixerMixinPlugin",
+  "priority": 9999999
 }

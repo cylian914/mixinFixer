@@ -155,10 +155,9 @@ cloche {
         dependencies {
             annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")
             implementation("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")
-            modRuntimeOnly("com.terraformersmc:modmenu:11.0.5")
-            modImplementation("com.terraformersmc:modmenu:11.0.5")
-            modImplementation("net.fabricmc.fabric-api:fabric-api:0.116.18+1.21.1")
-            modRuntimeOnly("dev.ryanhcode.sable:sable-fabric-1.21.1:${project.sable_version}")
+            modLocalRuntime("com.terraformersmc:modmenu:11.0.5")
+            modLocalRuntime("net.fabricmc.fabric-api:fabric-api:0.116.18+1.21.1")
+            modLocalRuntime("dev.ryanhcode.sable:sable-fabric-1.21.1:${project.sable_version}")
 
         }
 
@@ -192,12 +191,12 @@ cloche {
             official()
             parchment("2024.11.17")
         }
-        loaderVersion = "21.1.228"
+        loaderVersion = "21.1.247"
         dependencies {
             include("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${project.mixinsquared_version}")
             implementation("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${project.mixinsquared_version}")
             annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-            //modRuntimeOnly("dev.ryanhcode.sable:sable-neoforge-1.21.1:${project.sable_version}")
+            modLocalRuntime("dev.ryanhcode.sable:sable-neoforge-1.21.1:${project.sable_version}")
         }
         runs {
             client()

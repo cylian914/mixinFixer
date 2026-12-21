@@ -1,19 +1,19 @@
 package tess.mc.mixinFixer.api;
 
 import com.bawnorton.mixinsquared.adjuster.tools.AdjustableAnnotationNode;
-import com.bawnorton.mixinsquared.adjuster.tools.AdjustableOverwriteNode;
-import com.bawnorton.mixinsquared.adjuster.tools.AdjustableWrapOperationNode;
 import com.bawnorton.mixinsquared.adjuster.tools.type.MethodListAnnotationNode;
-import com.bawnorton.mixinsquared.reflection.FieldReference;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
-import tess.mc.mixinFixer.util.asmutil.Asmutil;
-import tess.mc.mixinFixer.util.asmutil.InsnListBuilder;
+import org.spongepowered.asm.service.IClassBytecodeProvider;
+import org.spongepowered.asm.service.IMixinService;
+import org.spongepowered.asm.service.MixinService;
+import tess.mc.mixinFixer.internal.MixinInternal;
+import tess.mc.mixinFixer.mixin.FixerMixinPlugin;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -74,9 +74,7 @@ public class FixerData {
 
     public void setPriority(IMixinInfo info, int priority) {
         try {
-            Field getMixinPriorityField = info.getClass().getDeclaredField("priority");
-            getMixinPriorityField.setAccessible(true);
-            getMixinPriorityField.set(info, priority);
+            MixinInternal.MixinInfoInternal.priority.set(info, priority);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -103,5 +101,42 @@ public class FixerData {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void remapDesc() {
+        classInfoMethod.remapTo(handlerNode.desc);
+    }
+
+    public FixerData isolate() {
+        IMixinInfo oldInfo = getMixinInfo();
+        ClassNode newMixin = new ClassNode();
+        IClassBytecodeProvider bytecodeProxy = (IClassBytecodeProvider)Proxy.newProxyInstance(FixerData.class.getClassLoader(), new Class[]{IClassBytecodeProvider.class}, (proxy, method, args) -> {
+            if (args.length > 0 && args[0] instanceof String className && className.endsWith("_mixinFixer_generated")) {
+                return newMixin;
+            }
+            Method original = MixinService.getService().getBytecodeProvider().getClass().getMethod(method.getName(), method.getParameterTypes());
+            original.setAccessible(true);
+            return original.invoke(MixinService.getService().getBytecodeProvider(), args);
+        });
+        IMixinService serviceProxy = (IMixinService)Proxy.newProxyInstance(FixerData.class.getClassLoader(), new Class[]{IMixinService.class}, (proxy, method, args) -> {
+            if (method.getName().equals("getBytecodeProvider")) {
+                return bytecodeProxy;
+            }
+            Method original = MixinService.getService().getBytecodeProvider().getClass().getMethod(method.getName(), method.getParameterTypes());
+            original.setAccessible(true);
+            return original.invoke(MixinService.getService().getBytecodeProvider(), args);
+        });
+        IMixinInfo newMixinInfo = MixinInternal.MixinInfoInternal.createNew(
+                serviceProxy,
+                oldInfo.getConfig(),
+                oldInfo.getName() + "_" + classInfoMethod.getName() + "_mixinFixer_generated",
+                MixinInternal.MixinInfoInternal.plugin.get(oldInfo),
+                false,
+                MixinInternal.MixinInfoInternal.extensions.get(oldInfo));
+        MixinInternal.MixinInfoInternal.service.set(newMixinInfo, MixinService.getService());
+        MixinInternal.ClassInfoInternal.fromClassNode.invoke(null, newMixinInfo.getClassNode(0));
+        FixerData newData = create(this.targetClassNames, newMixinInfo.getClassName(), handlerNode, annotationNode);
+        this.annotationNode = null;
+        return newData;
     }
 }

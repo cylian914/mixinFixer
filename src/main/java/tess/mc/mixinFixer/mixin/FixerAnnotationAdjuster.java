@@ -23,7 +23,6 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
     public AdjustableAnnotationNode adjust(List<String> targetClassNames, String mixinClassName, MethodNode handlerNode, AdjustableAnnotationNode annotationNode) {
         FixerData data = FixerData.create(targetClassNames, mixinClassName, handlerNode, annotationNode);
         handle(data);
-        data.classInfoMethod.remapTo(data.handlerNode.desc);
         return data.annotationNode;
     }
 
@@ -131,8 +130,10 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
             //  Modify desc & signature
             String originalTypeDesc = "Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;";
             String originalTypeSignature = "Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation<" +
-                    "L" + Asmutil.primitiveToClass(handlerNodeType.getReturnType().toString()) + ";" +
-                    ">;";
+                    (data.handlerNode.signature == null?
+                        "L" + Asmutil.primitiveToClass(handlerNodeType.getReturnType().toString()) + ";":
+                        data.handlerNode.signature.substring(data.handlerNode.signature.indexOf(')') + 1)
+                    ) + ">;";
 
             String methodParameterDesc = handlerNodeDescWithoutCapture.split("\\(")[1].split("\\)")[0];
             data.handlerNode.desc = data.handlerNode.desc.substring(0, methodParameterDesc.length() + 1) +
@@ -165,42 +166,18 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
             int originalVariableIndex = Asmutil.getVariableIndexOffsetFromDesc(handlerNodeDescWithoutCaptureType.getDescriptor()) + (((data.handlerNode.access & Opcodes.ACC_STATIC) > 0)?0:1);
 
             //  Add optional localVariable
-            //TODO
-            /*if (data.handlerNode.localVariables != null) {
-                LocalVariableNode firstParameter = null;
-                for (int i = 0; i < data.handlerNode.localVariables.size(); i++) {
-                    if (Objects.equals(data.handlerNode.localVariables.get(i).name, data.handlerNode.parameters.getFirst().name)) {
-                        firstParameter = data.handlerNode.localVariables.get(i);
-                        break;
-                    }
-                }
-
-                LocalVariableNode previousVariable = null;
-                for (int i = 0; i < data.handlerNode.localVariables.size(); i++) {
-                    if (Objects.equals(data.handlerNode.localVariables.get(i).name, data.handlerNode.parameters.get(handlerNodeDescWithoutCaptureType.getArgumentCount() - 1).name)) {
-                        previousVariable = data.handlerNode.localVariables.get(i);
-                        break;
-                    }
+            if (data.handlerNode.localVariables != null) {
+                for (LocalVariableNode n : data.handlerNode.localVariables) {
+                    if (n.index >= originalVariableIndex)
+                        n.index++;
                 }
                 LocalVariableNode originalVariable = new LocalVariableNode("original",
                         "Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;",
-                        originalTypeSignature, firstParameter.start,
-                        firstParameter.end,
-                        previousVariable.index + ((previousVariable.desc.charAt(0) == 'D' || previousVariable.desc.charAt(0) == 'J') ? 2 : 1));
-                if (originalVariableIndex > data.handlerNode.localVariables.size())
-                    data.handlerNode.localVariables.add(originalVariable);
-                else
-                    data.handlerNode.localVariables.add(originalVariableIndex, originalVariable);
-
-                for (int i = 0; i < originalVariableIndex; i++) {
-                    if (data.handlerNode.localVariables.get(i).index >= originalVariable.index)
-                        data.handlerNode.localVariables.get(i).index++;
-                }
-                for (int i = originalVariableIndex + 1; i < data.handlerNode.localVariables.size(); i++) {
-                    if (data.handlerNode.localVariables.get(i).index >= originalVariable.index)
-                        data.handlerNode.localVariables.get(i).index++;
-                }
-            }*/
+                        originalTypeSignature, (LabelNode) data.handlerNode.instructions.getFirst(),
+                        (LabelNode) data.handlerNode.instructions.getLast(),
+                        originalVariableIndex);
+                data.handlerNode.localVariables.add(originalVariable);
+            }
 
 
             if (data.handlerNode.visibleParameterAnnotations != null) {
@@ -222,6 +199,8 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
             for (int i = 0; i < data.handlerNode.instructions.size(); i++) {
                 if (data.handlerNode.instructions.get(i) instanceof VarInsnNode varNode && varNode.var >= originalVariableIndex)
                     varNode.var++;
+                else if (data.handlerNode.instructions.get(i) instanceof IincInsnNode iincNode && iincNode.var >= originalParameterIndex)
+                    iincNode.var++;
             }
 
             // Inject instruction
@@ -268,6 +247,7 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
             won.setAt(List.of(originalNode.getAt()));
             won.setRequire(originalNode.getRequire());
             data.annotationNode = won;
+            data.remapDesc();
         }
     }
 
