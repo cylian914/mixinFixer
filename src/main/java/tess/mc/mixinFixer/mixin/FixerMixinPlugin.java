@@ -6,6 +6,10 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
+import org.spongepowered.asm.mixin.transformer.ext.Extensions;
+import org.spongepowered.asm.mixin.transformer.ext.IClassGenerator;
+import org.spongepowered.asm.mixin.transformer.ext.IExtension;
 
 import java.util.List;
 import java.util.Set;
@@ -16,6 +20,10 @@ public class FixerMixinPlugin implements IMixinConfigPlugin {
         System.setProperty("mixin.debug.export", "true");
         MixinEnvironment.getDefaultEnvironment().setOption(MixinEnvironment.Option.DEBUG_EXPORT, true);
         MixinAnnotationAdjusterRegistrar.register(new FixerAnnotationAdjuster());
+        IMixinTransformer transformer = (IMixinTransformer) MixinEnvironment.getDefaultEnvironment().getActiveTransformer();
+        Extensions extensions = (Extensions) transformer.getExtensions();
+        extensions.add((IExtension) FixerExtension.INSTANCE);
+        extensions.add((IClassGenerator) FixerExtension.INSTANCE);
     }
 
     @Override

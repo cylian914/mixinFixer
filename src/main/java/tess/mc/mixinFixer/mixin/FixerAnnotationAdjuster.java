@@ -1,28 +1,40 @@
 package tess.mc.mixinFixer.mixin;
 
 import com.bawnorton.mixinsquared.adjuster.tools.*;
-import com.bawnorton.mixinsquared.adjuster.tools.type.MethodListAnnotationNode;
 import com.bawnorton.mixinsquared.api.MixinAnnotationAdjuster;
 import com.mojang.logging.LogUtils;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
-import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
 import tess.mc.mixinFixer.api.FixerData;
 import tess.mc.mixinFixer.util.asmutil.Asmutil;
 import tess.mc.mixinFixer.util.asmutil.InsnListBuilder;
 
-import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.stream.Collectors;
 
 public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
     @Override
     public AdjustableAnnotationNode adjust(List<String> targetClassNames, String mixinClassName, MethodNode handlerNode, AdjustableAnnotationNode annotationNode) {
+        if (mixinClassName.contains("_mixinFixer_generated"))
+            return annotationNode;
         FixerData data = FixerData.create(targetClassNames, mixinClassName, handlerNode, annotationNode);
-        handle(data);
+        try {
+            handle(data);
+        } catch (Exception e) {
+            try {
+                data.export();
+            } catch (Exception e2) {
+                LogUtils.getLogger().error("Failed to export class", e2);
+            }
+            throw new RuntimeException("Failed to modify " + mixinClassName + "#" + data.originalName + data.originalDesc, e);
+        }
+        try {
+            data.exportIfDebug();
+        } catch (Exception e) {
+            LogUtils.getLogger().error("Failed to export class", e);
+        }
         return data.annotationNode;
     }
 
@@ -121,8 +133,7 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
             Type redirectedMethodType = Type.getMethodType(redirectedMethodDesc);
 
             boolean[] is64b = new boolean[handlerNodeDescWithoutCaptureType.getArgumentTypes().length];
-            is64b[0] = false;
-            for (int i = 0; i < handlerNodeDescWithoutCaptureType.getArgumentTypes().length; i++) {
+            for (int i = 0; i < is64b.length; i++) {
                 String desc = handlerNodeDescWithoutCaptureType.getArgumentTypes()[i].getDescriptor();
                 is64b[i] = Asmutil.is64b(desc.charAt(0));
             }
@@ -252,6 +263,6 @@ public class FixerAnnotationAdjuster implements MixinAnnotationAdjuster {
     }
 
     public void handleOverwrite(FixerData data, AdjustableOverwriteNode originalNode) {
-        data.increasePriority(-10);
+        data.isolate().increasePriority(-10);
     }
 }

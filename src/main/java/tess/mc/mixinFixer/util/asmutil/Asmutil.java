@@ -56,7 +56,7 @@ public class Asmutil {
     public static List<String> splitType(String desc) {
         int offset = 0;
         List<String> ret = new ArrayList<>();
-        do {
+        while (desc.length() > offset) {
             StringBuilder curr = new StringBuilder();
             char firstChar = desc.charAt(offset);
             while (firstChar == '[') {
@@ -80,7 +80,7 @@ public class Asmutil {
                     offset += object.length();
             }
             ret.add(curr.toString());
-        } while (desc.length() > offset);
+        };
         return ret;
     }
 
