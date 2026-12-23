@@ -3,18 +3,10 @@ package tess.mc.mixinFixer.mixin;
 import com.bawnorton.mixinsquared.adjuster.tools.*;
 import com.bawnorton.mixinsquared.api.MixinAnnotationAdjuster;
 import com.mojang.logging.LogUtils;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
-import org.spongepowered.asm.mixin.transformer.ClassInfo;
 import tess.mc.mixinFixer.api.CustomFixer;
 import tess.mc.mixinFixer.api.FixerData;
-import tess.mc.mixinFixer.api.util.MethodUtil;
-import tess.mc.mixinFixer.util.Pair;
-import tess.mc.mixinFixer.util.asmutil.InsnListBuilder;
-
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class FixerEntryPoint implements MixinAnnotationAdjuster {
     public static SortedSet<CustomFixer> fixers = new TreeSet<>();

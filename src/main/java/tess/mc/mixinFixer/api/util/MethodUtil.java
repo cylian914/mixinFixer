@@ -12,7 +12,6 @@ public class MethodUtil {
 
     public static Pair<boolean[], Integer> addOperationToMethod(Type handlerNodeDescWithoutCaptureType, MethodNode handlerNode) {
         Type handlerNodeType = Type.getMethodType(handlerNode.desc);
-        String handlerNodeDescWithoutCapture = handlerNodeDescWithoutCaptureType.getDescriptor();
 
         boolean[] is64b = new boolean[handlerNodeDescWithoutCaptureType.getArgumentTypes().length];
         for (int i = 0; i < is64b.length; i++) {
@@ -39,9 +38,6 @@ public class MethodUtil {
         List<String> signature = Asmutil.splitType(handlerNode.signature);
         signature.add(originalParameterIndex + 1, originalTypeSignature);
         handlerNode.signature = String.join("", signature);
-        /*handlerNode.signature = handlerNode.signature.substring(0, methodParameterDesc.length() + addedSignatureLength) +
-                originalTypeSignature +
-                handlerNode.signature.substring(methodParameterDesc.length() + addedSignatureLength);*/
 
         //Add optional parameter info
         if (handlerNode.parameters != null)

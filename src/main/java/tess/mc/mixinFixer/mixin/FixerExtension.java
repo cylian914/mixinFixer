@@ -16,9 +16,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class FixerExtension implements IExtension, IClassGenerator {
     public static Map<IMixinInfo, List<Consumer<IMixinInfo>>> needFix = new HashMap<>();

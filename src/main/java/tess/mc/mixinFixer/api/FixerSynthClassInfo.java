@@ -2,7 +2,6 @@ package tess.mc.mixinFixer.api;
 
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.SyntheticClassInfo;
-import org.spongepowered.asm.service.ISyntheticClassInfo;
 
 public class FixerSynthClassInfo extends SyntheticClassInfo {
     private boolean loaded = false;
