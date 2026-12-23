@@ -27,6 +27,30 @@ repositories {
     exclusiveContent {
         forRepository {
             maven {
+                name = "Valkyrien Skies"
+                url = "https://maven.valkyrienskies.org"
+            }
+        }
+        filter {
+            includeGroup "org.valkyrienskies.core"
+            includeGroup "com.github.Rubydesic"
+
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Kotlin for Forge'
+                url = 'https://thedarkcolour.github.io/KotlinForForge/'
+            }
+        }
+        filter {
+            includeGroup "thedarkcolour"
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
                 url = "https://maven.bawnorton.com/releases"
             }
         }
@@ -93,6 +117,25 @@ repositories {
             includeGroup "com.tterrag.registrate"
         }
     }
+    exclusiveContent {
+        forRepositories(
+            maven { url "https://maven.shedaniel.me/" }
+        )
+        filter {
+            includeGroup "me.shedaniel.cloth"
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 cloche {
@@ -130,12 +173,10 @@ cloche {
 
         loaderVersion = "0.19.5"
         dependencies {
-            //annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")
-            //implementation("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")
-            //modRuntimeOnly("com.terraformersmc:modmenu:11.0.5")
-            //modImplementation("com.terraformersmc:modmenu:11.0.5")
-            //modImplementation("net.fabricmc.fabric-api:fabric-api:0.116.18+1.21.1")
-            //modRuntimeOnly("dev.ryanhcode.sable:sable-fabric-1.21.1:${project.sable_version}")
+            annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")
+            implementation("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")
+            /*modLocalRuntime("com.terraformersmc:modmenu:11.0.5")
+            modLocalRuntime("net.fabricmc.fabric-api:fabric-api:0.116.18+1.21.1")*/
         }
 
         runs {
@@ -175,10 +216,24 @@ cloche {
         loaderVersion = "47.4.29"
 
         dependencies {
-            include("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${project.mixinsquared_version}")
-            implementation("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${project.mixinsquared_version}")
+            include("com.github.bawnorton.mixinsquared:mixinsquared-forge:${project.mixinsquared_version}")
+            implementation("com.github.bawnorton.mixinsquared:mixinsquared-forge:${project.mixinsquared_version}")
             annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
             //modRuntimeOnly("dev.ryanhcode.sable:sable-neoforge-1.21.1:${project.sable_version}")
+            modLocalRuntime("org.valkyrienskies:valkyrienskies-120-forge:2.4.11") {
+                exclude module: "twilightforest"
+                exclude module: "vanillin-965702"
+                exclude module: "Registrate"
+                exclude module: "weather-storms-tornadoes-237746"
+                exclude module: "create"
+                exclude module: "Ponder-Forge-1.20.1"
+                exclude module: "coroutil"
+                exclude module: "cc-tweaked-1.20.1-forge"
+                exclude module: "flywheel-forge-1.20.1"
+                exclude module: "connectible-chains-forge-418514"
+                exclude module: "mekanism"
+                exclude module: "coroutil-237749"
+            }
         }
         runs {
             client()
@@ -196,7 +251,8 @@ cloche {
             include("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${project.mixinsquared_version}")
             implementation("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${project.mixinsquared_version}")
             annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-            modLocalRuntime("dev.ryanhcode.sable:sable-neoforge-1.21.1:${project.sable_version}")
+            //modLocalRuntime("dev.ryanhcode.sable:sable-neoforge-1.21.1:${project.sable_version}")
+            modLocalRuntime("org.valkyrienskies:valkyrienskies-1-21-1-forge:2.4.12")
         }
         runs {
             client()

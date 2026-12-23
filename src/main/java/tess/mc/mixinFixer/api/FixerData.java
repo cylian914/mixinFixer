@@ -32,7 +32,6 @@ public class FixerData {
     public Map<String, ClassInfo.Method> targetMethods;
     public String originalName;
     public String originalDesc;
-    public boolean exportLater = false;
     public boolean runDefault = true;
 
     public static FixerData create(List<String> targetClassNames, String mixinClassName, MethodNode handlerNode, AdjustableAnnotationNode annotationNode) {
@@ -121,7 +120,6 @@ public class FixerData {
 
     private static Type SHADOW_TYPE = Type.getType(Shadow.class);
     public FixerData isolate() {
-        this.exportLater = true;
         IMixinInfo oldInfo = getMixinInfo();
         ClassNode oldClass = oldInfo.getClassNode(0);
         ClassNode newMixin = new ClassNode();

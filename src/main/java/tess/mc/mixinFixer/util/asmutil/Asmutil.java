@@ -70,12 +70,24 @@ public class Asmutil {
                     offset += 1;
                     break;
                 case 'L':
-                    int semicolon = desc.indexOf(';', offset);
-                    int greater = desc.indexOf("<", offset);
-                    if (greater != -1 && greater < semicolon) {
-                        semicolon = greater;
+                    int semicolon = -1;
+                    int index = 0;
+                    int openSignatureCount = 0;
+                    while (semicolon == -1) {
+                        char c = desc.charAt(offset + index++);
+                        if (c == '<') {
+                            openSignatureCount++;
+                            continue;
+                        }
+                        else if (c == '>') {
+                            openSignatureCount--;
+                            continue;
+                        }
+                        if (openSignatureCount == 0 && c == ';') {
+                            semicolon = index;
+                        }
                     }
-                    String object = desc.substring(offset, semicolon + 1);
+                    String object = desc.substring(offset, offset + semicolon);
                     curr.append(object);
                     offset += object.length();
             }
@@ -83,7 +95,7 @@ public class Asmutil {
         };
         return ret;
     }
-
+    
     public static List<String> splitTypeIgnoreOtherChar(String desc) {
         int offset = 0;
         List<String> ret = new ArrayList<>();
