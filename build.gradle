@@ -1,4 +1,5 @@
 plugins {
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
     id("earth.terrarium.cloche") version "0.19.13"
     id("maven-publish")
 }
@@ -268,5 +269,55 @@ publishing {
     }
     repositories {
         mavenLocal()
+    }
+}
+
+publishMods {
+    def _changelog = providers.environmentVariable("changelog")
+    if (_changelog.getOrNull() == null)
+        changelog = "DRY RUN"
+    else
+        changelog = _changelog.get()
+    def mrt = providers.environmentVariable("MODRINTH_TOKEN")
+    def cft = providers.environmentVariable("CURSEFORGE_TOKEN")
+    dryRun = mrt.getOrNull() == null || cft.getOrNull() == null || _changelog.getOrNull() == null
+    if (dryRun.get())
+        println("Publishing mod in dryRun!")
+
+    type.set(STABLE)
+    def displayNameBase = "MixinFixer ${version.get()}"
+
+    def cfOptions = curseforgeOptions {
+        accessToken.set(cft)
+        projectId.set("1799138")
+        client = true
+        server = true
+    }
+
+    // Modrinth options used by both Fabric and Forge
+    def mrOptions = modrinthOptions {
+        accessToken.set(mrt)
+        projectId.set("BP7REzea")
+    }
+
+    for (target in cloche.targets) {
+        def targetName = target.toString().replace(":", "_")
+        modrinth("mr_${targetName}") {
+            from mrOptions
+            file = target.finalJar.flatMap(Jar::getArchiveFile)
+            modLoaders.add(target.loaderName)
+            minecraftVersions.add(target.minecraftVersion)
+            displayName = "[${target.loaderName.toUpperCase()} ${target.minecraftVersion.get()}] ${displayNameBase}"
+            announcementTitle = "${displayNameBase} ${target.loaderName} ${target.minecraftVersion.get()}"
+        }
+
+        curseforge("cf_${targetName}") {
+            from cfOptions
+            file = target.finalJar.flatMap(Jar::getArchiveFile)
+            modLoaders.add(target.loaderName)
+            minecraftVersions.add(target.minecraftVersion)
+            displayName = "[${target.loaderName.toUpperCase()} ${target.minecraftVersion.get()}] ${displayNameBase}"
+            announcementTitle = "${displayNameBase} for ${target.loaderName} ${target.minecraftVersion.get()}"
+        }
     }
 }
