@@ -1,5 +1,6 @@
 package tess.mc.mixinFixer.mixin;
 
+import com.mojang.logging.LogUtils;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.logging.ILogger;
 import org.spongepowered.asm.mixin.MixinEnvironment;
@@ -59,6 +60,13 @@ public class FixerExtension implements IExtension, IClassGenerator {
             }
         });
         needFix.clear();
+        mixins.forEach((i) -> {
+            try {
+                MixinInternal.MixinInfoInternal.extensions.get(i).export(i.getConfig().getEnvironment(), "mixin." + i.getClassName(), false, i.getClassNode(0));
+            } catch (Exception e) {
+                LogUtils.getLogger().error("Failed to export mixin class", e);
+            }
+        });
     }
 
     @Override
