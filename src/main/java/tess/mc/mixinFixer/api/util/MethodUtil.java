@@ -36,7 +36,13 @@ public class MethodUtil {
         handlerNode.desc = String.join("", desc);
 
         List<String> signature = Asmutil.splitType(handlerNode.signature);
-        signature.add(originalParameterIndex + 1, originalTypeSignature);
+        int extraSignatureIndex = 0;
+        if (signature.get(0).startsWith("<")) {
+            while (!signature.get(++extraSignatureIndex).startsWith(">")) {
+
+            }
+        }
+        signature.add(originalParameterIndex + 1 + extraSignatureIndex, originalTypeSignature);
         handlerNode.signature = String.join("", signature);
 
         //Add optional parameter info

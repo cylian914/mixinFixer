@@ -58,39 +58,41 @@ public class Asmutil {
         List<String> ret = new ArrayList<>();
         while (desc.length() > offset) {
             StringBuilder curr = new StringBuilder();
-            char firstChar = desc.charAt(offset);
-            while (firstChar == '[') {
-                firstChar = desc.charAt(offset);
-                curr.append("[");
-                offset++;
-            }
-            switch (firstChar) {
-                default:
-                    curr.append(firstChar);
-                    offset += 1;
-                    break;
-                case 'L':
-                    int semicolon = -1;
-                    int index = 0;
-                    int openSignatureCount = 0;
-                    while (semicolon == -1) {
-                        char c = desc.charAt(offset + index++);
-                        if (c == '<') {
-                            openSignatureCount++;
-                            continue;
+            boolean loop;
+            do {
+                char firstChar = desc.charAt(offset);
+                loop = false;
+                switch (firstChar) {
+                    case 'T':
+                    case 'L':
+                        int semicolon = -1;
+                        int index = 0;
+                        int openSignatureCount = 0;
+                        while (semicolon == -1) {
+                            char c = desc.charAt(offset + index++);
+                            if (c == '<') {
+                                openSignatureCount++;
+                                continue;
+                            } else if (c == '>') {
+                                openSignatureCount--;
+                                continue;
+                            }
+                            if (openSignatureCount == 0 && c == ';') {
+                                semicolon = index;
+                            }
                         }
-                        else if (c == '>') {
-                            openSignatureCount--;
-                            continue;
-                        }
-                        if (openSignatureCount == 0 && c == ';') {
-                            semicolon = index;
-                        }
-                    }
-                    String object = desc.substring(offset, offset + semicolon);
-                    curr.append(object);
-                    offset += object.length();
-            }
+                        String object = desc.substring(offset, offset + semicolon);
+                        curr.append(object);
+                        offset += object.length();
+                        break;
+                    case '[':
+                        loop = true; //fall through
+                    default:
+                        curr.append(firstChar);
+                        offset += 1;
+                        break;
+                }
+            } while (loop);
             ret.add(curr.toString());
         };
         return ret;
