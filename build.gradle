@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'tess.mc.util'
-version = '1.0.3'
+version = '1.0.4'
 
 repositories {
     cloche.librariesMinecraft()
@@ -273,14 +273,21 @@ publishing {
 }
 
 publishMods {
-    def _changelog = providers.environmentVariable("changelog")
-    if (_changelog.getOrNull() == null)
+    def _changelog = null
+    try {
+        def t1 = "git --no-pager describe --tags --abbrev=0 ${"git --no-pager rev-list --tags --skip=0  --max-count=1)".execute().text}".execute().text.replace("\n", "")
+        def t2 = "git --no-pager describe --tags --abbrev=0 ${"git --no-pager rev-list --tags --skip=1  --max-count=1".execute().text}".execute().text.replace("\n", "")
+        def changes = ["git", "--no-pager", "log", "--pretty=format:%s (%an)", "${t1}...${t2}"].execute().text
+        if (!changes.isEmpty())
+            _changelog = changes
+    } catch (Throwable ignored) {}
+    if (_changelog == null)
         changelog = "DRY RUN"
     else
-        changelog = _changelog.get()
+        changelog = _changelog
     def mrt = providers.environmentVariable("MODRINTH_TOKEN")
     def cft = providers.environmentVariable("CURSEFORGE_TOKEN")
-    dryRun = mrt.getOrNull() == null || cft.getOrNull() == null || _changelog.getOrNull() == null
+    dryRun = mrt.getOrNull() == null || cft.getOrNull() == null || _changelog == null
     if (dryRun.get())
         println("Publishing mod in dryRun!")
 
